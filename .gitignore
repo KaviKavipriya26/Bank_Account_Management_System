@@ -1,0 +1,9 @@
+# Build output folders
+bin/
+obj/
+
+# .NET generated files
+*.dll
+*.exe
+*.pdb
+*.cache
