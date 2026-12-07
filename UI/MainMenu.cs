@@ -75,5 +75,53 @@ namespace BankAccountManagementSystem.UI
                 }
             }
         }
+
+        private void TransferMoney()
+        {
+            Console.WriteLine("\n========== TRANSFER MONEY ==========");
+            Console.WriteLine("Sender Account Details:");
+            BankAccount? sender = GetAccount();
+            if (sender == null)
+                return;
+            Console.WriteLine("\nReceiver Account Details:");
+            string receiverNumber =
+                InputValidator.ReadRequiredString(
+                    "Enter Receiver Account Number: "
+                );
+            BankAccount? receiver =
+                bankService.FindAccount(receiverNumber);
+            if (receiver == null)
+            {
+                Console.WriteLine("Receiver account not found.");
+                return;
+            }
+            decimal amount =
+                InputValidator.ReadAmount(
+                    "Enter Transfer Amount: "
+                );
+            accountService.Transfer(sender, receiver, amount);
+        }
+
+        
+        private void CheckBalance()
+        {
+            Console.WriteLine("\n========== CHECK BALANCE ==========");
+            BankAccount? account = GetAccount();
+            if (account != null)
+            {
+                account.DisplayAccountDetails();
+            }
+        }
+        
+        private void ViewTransactionHistory()
+        {
+            Console.WriteLine("\n========== TRANSACTION HISTORY ==========");
+            BankAccount? account = GetAccount();
+            if (account != null)
+            {
+                accountService.DisplayTransactionHistory(account);
+            }
+        }
+
     }
 }
