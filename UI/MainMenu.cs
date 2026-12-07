@@ -75,5 +75,76 @@ namespace BankAccountManagementSystem.UI
                 }
             }
         }
+
+        private void CreateAccount()
+        {
+            Console.WriteLine("\n========== CREATE ACCOUNT ==========");
+            string holderName =
+                InputValidator.ReadRequiredString(
+                    "Enter Account Holder Name: "
+                );
+            decimal initialBalance =
+                InputValidator.ReadAmount(
+                    "Enter Initial Deposit: "
+                );
+            BankAccount? account = bankService.CreateAccount(
+                holderName,
+                initialBalance
+            );
+            if (account == null)
+            {
+                Console.WriteLine("Account creation failed.");
+            }
+        }
+
+        private void DepositMoney()
+        {
+            Console.WriteLine("\n========== DEPOSIT MONEY ==========");
+            BankAccount? account = GetAccount();
+            if (account == null)
+                return;
+            decimal amount =
+                InputValidator.ReadAmount(
+                    "Enter Deposit Amount: "
+                );
+            accountService.Deposit(account, amount);
+        }
+
+        // Collects withdrawal details and processes the withdrawal operation.
+        private void WithdrawMoney()
+        {
+            Console.WriteLine("\n========== WITHDRAW MONEY ==========");
+            BankAccount? account = GetAccount();
+            if (account == null)
+                return;
+            decimal amount =
+                InputValidator.ReadAmount(
+                    "Enter Withdrawal Amount: "
+                );
+            accountService.Withdraw(account, amount);
+        }
+
+
+
+
+
+
+
+        private BankAccount? GetAccount()
+        {
+            string accountNumber =
+                InputValidator.ReadRequiredString(
+                    "Enter Account Number: "
+                );
+            BankAccount? account =
+                bankService.FindAccount(accountNumber);
+            if (account == null)
+            {
+                Console.WriteLine("Account not found.");
+            }
+            return account;
+        }
+
+
     }
 }
