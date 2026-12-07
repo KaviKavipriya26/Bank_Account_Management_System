@@ -1,0 +1,79 @@
+using System;
+using BankAccountManagementSystem.Models;
+using BankAccountManagementSystem.Services;
+using BankAccountManagementSystem.Helpers;
+
+namespace BankAccountManagementSystem.UI
+{
+    public class MainMenu
+    {
+        private readonly BankService bankService;
+        private readonly AccountService accountService;
+        public MainMenu() // constructor
+        {
+            bankService = new BankService();
+            accountService = new AccountService();
+        }
+        
+        public void DisplayMenu()
+        {
+            bool running = true;
+            while (running)
+            {
+                Console.Clear();
+                Console.WriteLine("========================================");
+                Console.WriteLine("       BANK ACCOUNT MANAGEMENT SYSTEM");
+                Console.WriteLine("========================================");
+                Console.WriteLine("1. Create Bank Account");
+                Console.WriteLine("2. Deposit Money");
+                Console.WriteLine("3. Withdraw Money");
+                Console.WriteLine("4. Transfer Money");
+                Console.WriteLine("5. Check Account Balance");
+                Console.WriteLine("6. View Transaction History");
+                Console.WriteLine("7. Display All Accounts");
+                Console.WriteLine("8. Exit");
+                Console.WriteLine("========================================");
+
+                int choice = InputValidator.ReadMenuChoice();
+                switch (choice)
+                {
+                    case 1:
+                        CreateAccount();
+                        break;
+                    case 2:
+                        DepositMoney();
+                        break;
+                    case 3:
+                        WithdrawMoney();
+                        break;
+                    case 4:
+                        TransferMoney();
+                        break;
+                    case 5:
+                        CheckBalance();
+                        break;
+                    case 6:
+                        ViewTransactionHistory();
+                        break;
+                    case 7:
+                        bankService.DisplayAllAccounts();
+                        break;
+                    case 8:
+                        Console.WriteLine(
+                            "Thank you for using our banking system!"
+                        );
+                        running = false;
+                        break;
+                    default:
+                        Console.WriteLine("Invalid menu choice.");
+                        break;
+                }
+                if (running)
+                {
+                    Console.WriteLine("\nPress any key to continue...");
+                    Console.ReadKey();
+                }
+            }
+        }
+    }
+}
