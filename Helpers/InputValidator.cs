@@ -1,7 +1,8 @@
+
 using System;
 
 namespace BankAccountManagementSystem.Helpers
-{  
+{
     public static class InputValidator
     {
         public static string ReadRequiredString(string message)
@@ -9,39 +10,56 @@ namespace BankAccountManagementSystem.Helpers
             while (true)
             {
                 Console.Write(message);
-                string input = Console.ReadLine() ?? "";//input is null use the empty string ??
-                if (!string.IsNullOrWhiteSpace(input)) // " " 
+
+                string input = Console.ReadLine() ?? "";
+
+                if (!string.IsNullOrWhiteSpace(input))
                 {
                     return input.Trim();
                 }
-                Console.WriteLine("Input cannot be empty. Try again.");
+
+                Console.WriteLine(
+                    "Input cannot be empty. Try again."
+                );
             }
         }
+
         public static decimal ReadAmount(string message)
         {
             while (true)
             {
                 Console.Write(message);
+
                 string input = Console.ReadLine() ?? "";
-                if (decimal.TryParse(input, out decimal amount) // if user enter the invalid amount like -5900 or abc 
+
+                if (decimal.TryParse(input, out decimal amount)
                     && amount >= 0)
                 {
                     return amount;
                 }
-                Console.WriteLine("Please enter a valid non-negative amount.");
+
+                Console.WriteLine(
+                    "Please enter a valid non-negative amount."
+                );
             }
         }
+
         public static int ReadMenuChoice()
         {
             while (true)
             {
                 Console.Write("\nEnter your choice: ");
+
                 string input = Console.ReadLine() ?? "";
+
                 if (int.TryParse(input, out int choice))
                 {
                     return choice;
                 }
-                Console.WriteLine("Invalid choice. Enter a number.");
+
+                Console.WriteLine(
+                    "Invalid choice. Enter a number."
+                );
             }
         }
     }

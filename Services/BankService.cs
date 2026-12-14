@@ -1,51 +1,64 @@
+
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using BankAccountManagementSystem.Models;
+using BankAccountManagementSystem.Helpers;
+using BankAccountManagementSystem.Services;
 
 namespace BankAccountManagementSystem.Services
 {
     public class BankService
     {
-        private readonly List<BankAccount> accounts;
-        private int nextAccountNumber = 100001;
+        private readonly IRepository<BankAccount> accountRepository;
 
+        private int nextAccountNumber = 100001;
 
         public BankService()
         {
-            accounts = new List<BankAccount>();
+            accountRepository = new GenericRepository<BankAccount>();
         }
 
-        public BankAccount? CreateAccount(
+        public BankAccount CreateAccount(
             string holderName,
-            decimal initialBalance) // accept the 2 parametter from the account creation
+            decimal initialBalance)
         {
             if (string.IsNullOrWhiteSpace(holderName))
             {
-                Console.WriteLine("Holder name cannot be empty.");
-                return null;
+                throw new BankingOperationException(
+                    "Account holder name cannot be empty."
+                );
             }
+
             if (initialBalance < 0)
             {
-                Console.WriteLine("Initial balance cannot be negative.");
-                return null;
+                throw new InvalidAmountException(
+                    "Initial balance cannot be negative."
+                );
             }
+
             string accountNumber = nextAccountNumber.ToString();
             nextAccountNumber++;
-            BankAccount account = new BankAccount(  // this is calling and creating BankAccount class from moule folder
+
+            BankAccount account = new BankAccount(
                 accountNumber,
                 holderName,
                 initialBalance
             );
-            accounts.Add(account);
+
+            accountRepository.Add(account);
+
             Console.WriteLine("\nAccount created successfully!");
+
             account.DisplayAccountDetails();
+
             return account;
         }
 
+        // Lambda expression is used to find an account.
         public BankAccount? FindAccount(string accountNumber)
         {
-            return accounts.FirstOrDefault(
+            return accountRepository.Find(
                 account => account.AccountNumber.Equals(
                     accountNumber,
                     StringComparison.OrdinalIgnoreCase
@@ -53,18 +66,152 @@ namespace BankAccountManagementSystem.Services
             );
         }
 
+        public IEnumerable<BankAccount> GetAllAccounts()
+        {
+            return accountRepository.GetAll();
+        }
+
         public void DisplayAllAccounts()
         {
             Console.WriteLine("\n========== ALL BANK ACCOUNTS ==========");
-            if (accounts.Count == 0)
+
+            // LINQ sorting.
+            var accounts = accountRepository.GetAll()
+                .OrderBy(account => account.HolderName)
+                .ToList();
+
+            if (!accounts.Any())
             {
                 Console.WriteLine("No accounts found.");
                 return;
             }
-            foreach (BankAccount account in accounts)
+
+            accounts.ToList().ForEach(
+                account => account.DisplayAccountDetails()
+            );
+        }
+
+        public void DisplayAccountAnalytics()
+        {
+            var accounts = accountRepository.GetAll();
+
+            if (!accounts.Any())
             {
-                account.DisplayAccountDetails();
+                Console.WriteLine("No accounts available.");
+                return;
+            }
+
+            Console.WriteLine("\n========== ACCOUNT ANALYTICS ==========");
+
+            // Filtering using extension method.
+            var filteredAccounts =
+                accounts.FilterByMinimumBalance(1000);
+
+            Console.WriteLine("\nAccounts with balance >= 1000:");
+
+            foreach (var account in filteredAccounts)
+            {
+                Console.WriteLine(
+                    $"{account.HolderName} - {account.Balance:C}"
+                );
+            }
+
+            // Sorting using lambda and LINQ.
+            Console.WriteLine("\nAccounts sorted by balance:");
+
+            var sortedAccounts = accounts
+                .OrderByDescending(account => account.Balance);
+
+            foreach (var account in sortedAccounts)
+            {
+                Console.WriteLine(
+                    $"{account.HolderName} - {account.Balance:C}"
+                );
+            }
+
+            // Grouping accounts by the first letter of holder name.
+            Console.WriteLine("\nAccounts grouped by holder name:");
+
+            var groupedAccounts = accounts
+                .GroupBy(account =>
+                    account.HolderName.Substring(0, 1).ToUpper());
+
+            foreach (var group in groupedAccounts)
+            {
+                Console.WriteLine($"\nGroup: {group.Key}");
+
+                foreach (var account in group)
+                {
+                    Console.WriteLine(account.HolderName);
+                }
+            }
+
+            // Projection using Select.
+            Console.WriteLine("\nAccount Summary:");
+
+            var accountSummary = accounts.Select(account => new
+            {
+                account.AccountNumber,
+                account.HolderName,
+                account.Balance
+            });
+
+            foreach (var item in accountSummary)
+            {
+                Console.WriteLine(
+                    $"{item.AccountNumber} | " +
+                    $"{item.HolderName} | {item.Balance:C}"
+                );
+            }
+
+            // Aggregation using Sum, Count and Average.
+            decimal totalBalance = accounts.Sum(
+                account => account.Balance
+            );
+
+            int totalAccounts = accounts.Count();
+
+            decimal averageBalance = accounts.Average(
+                account => account.Balance
+            );
+
+            Console.WriteLine("\n========== SUMMARY ==========");
+            Console.WriteLine($"Total Accounts : {totalAccounts}");
+            Console.WriteLine($"Total Balance  : {totalBalance:C}");
+            Console.WriteLine($"Average Balance: {averageBalance:C}");
+        }
+
+        
+        public void SearchAccount(string searchTerm)
+        {
+            var accounts = accountRepository.GetAll();
+
+            var results = accounts
+                .Where(a =>
+                a.AccountNumber.Contains(
+                    searchTerm,
+                    StringComparison.OrdinalIgnoreCase
+                )
+                ||
+                a.HolderName.Contains(
+                    searchTerm,
+                    StringComparison.OrdinalIgnoreCase
+                ))
+                .ToList();
+
+            if (!results.Any())
+            {
+                Console.WriteLine("No matching account found.");
+                return;
+            }
+
+            Console.WriteLine("\n========== SEARCH RESULTS ==========");
+
+            foreach (var account in results)
+            {
+                 account.DisplayAccountDetails();
             }
         }
+
     }
 }
