@@ -75,8 +75,6 @@ namespace BankAccountManagementSystem.UI
                 }
             }
         }
-
-<<<<<<< HEAD
         private void CreateAccount()
         {
             Console.WriteLine("\n========== CREATE ACCOUNT ==========");
@@ -124,13 +122,6 @@ namespace BankAccountManagementSystem.UI
                 );
             accountService.Withdraw(account, amount);
         }
-
-
-
-
-
-
-
         private BankAccount? GetAccount()
         {
             string accountNumber =
@@ -146,8 +137,6 @@ namespace BankAccountManagementSystem.UI
             return account;
         }
 
-
-=======
         private void TransferMoney()
         {
             Console.WriteLine("\n========== TRANSFER MONEY ==========");
@@ -194,7 +183,5 @@ namespace BankAccountManagementSystem.UI
                 accountService.DisplayTransactionHistory(account);
             }
         }
-
->>>>>>> f4/account-services
     }
 }
