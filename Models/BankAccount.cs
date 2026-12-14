@@ -1,43 +1,45 @@
+
 using System;
 using System.Collections.Generic;
-using BankAccountManagementSystem.Models;
+using System.Text.Json.Serialization;
 
 namespace BankAccountManagementSystem.Models
 {
     public class BankAccount
     {
-        public string AccountNumber { get; private set; }
-        public string HolderName { get; private set; }
+        public string AccountNumber { get; private set; } = string.Empty;
+        public string HolderName { get; private set; } = string.Empty;
         public decimal Balance { get; private set; }
-        public List<Transaction> Transactions { get; private set; }
+        public List<Transaction> Transactions { get; private set; } = new();
+
+        // Required for JSON deserialization
+        [JsonConstructor]
         public BankAccount(
             string accountNumber,
             string holderName,
-            decimal initialBalance)
+            decimal balance)
+            
         {
             AccountNumber = accountNumber;
             HolderName = holderName;
-            Balance = initialBalance;
-            Transactions = new List<Transaction>();
-            Transactions.Add(new Transaction(
-                "Account Created",
-                initialBalance,
-                "Initial account balance"
-            ));
+            Balance = balance;
         }
- 
+
         public void AddMoney(decimal amount)
         {
             Balance += amount;
         }
+
         public void DeductMoney(decimal amount)
         {
             Balance -= amount;
         }
+
         public void AddTransaction(Transaction transaction)
         {
             Transactions.Add(transaction);
         }
+
         public void DisplayAccountDetails()
         {
             Console.WriteLine("\n========== ACCOUNT DETAILS ==========");

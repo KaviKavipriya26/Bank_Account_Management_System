@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.IO;
 using BankAccountManagementSystem.Models;
 using BankAccountManagementSystem.Helpers;
 using BankAccountManagementSystem.Services;
@@ -16,7 +17,23 @@ namespace BankAccountManagementSystem.Services
 
         public BankService()
         {
-            accountRepository = new GenericRepository<BankAccount>();
+            string filePath = Path.Combine(
+                Directory.GetCurrentDirectory(),
+                "Data",
+                "accounts.json"
+            );
+
+            accountRepository =
+                new GenericRepository<BankAccount>(filePath);
+
+            var accounts = accountRepository.GetAll();
+
+            if (accounts.Any())
+            {
+                nextAccountNumber = accounts
+                    .Select(a => int.Parse(a.AccountNumber))
+                    .Max() + 1;
+            }
         }
 
         public BankAccount CreateAccount(
@@ -73,12 +90,16 @@ namespace BankAccountManagementSystem.Services
 
         public void DisplayAllAccounts()
         {
-            Console.WriteLine("\n========== ALL BANK ACCOUNTS ==========");
 
             // LINQ sorting.
             var accounts = accountRepository.GetAll()
-                .OrderBy(account => account.HolderName)
-                .ToList();
+                .Where(account =>
+                !string.IsNullOrWhiteSpace(account.AccountNumber) &&
+                !string.IsNullOrWhiteSpace(account.HolderName))
+            .GroupBy(account => account.AccountNumber)
+            .Select(group => group.First())
+            .OrderBy(account => account.HolderName)
+            .ToList();
 
             if (!accounts.Any())
             {

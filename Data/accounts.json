@@ -1,0 +1,14 @@
+[
+  {
+    "AccountNumber": "100001",
+    "HolderName": "kavi",
+    "Balance": 500,
+    "Transactions": []
+  },
+  {
+    "AccountNumber": "100002",
+    "HolderName": "priya",
+    "Balance": 1000,
+    "Transactions": []
+  }
+]
