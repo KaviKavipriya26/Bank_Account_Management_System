@@ -2,13 +2,45 @@
   {
     "AccountNumber": "100001",
     "HolderName": "kavi",
-    "Balance": 500,
-    "Transactions": []
+    "Balance": 1500,
+    "Transactions": [
+      {
+        "TransactionDate": "2026-12-15T10:03:40.4191309+05:30",
+        "TransactionType": "Transfer Sent",
+        "Amount": 500,
+        "Description": "Transferred to 100002"
+      },
+      {
+        "TransactionDate": "2026-12-15T10:04:28.3493841+05:30",
+        "TransactionType": "Deposit",
+        "Amount": 1000,
+        "Description": "Money deposited"
+      },
+      {
+        "TransactionDate": "2026-12-15T10:05:04.7270703+05:30",
+        "TransactionType": "Transfer Received",
+        "Amount": 500,
+        "Description": "Received from 100002"
+      }
+    ]
   },
   {
     "AccountNumber": "100002",
     "HolderName": "priya",
     "Balance": 1000,
-    "Transactions": []
+    "Transactions": [
+      {
+        "TransactionDate": "2026-12-15T10:03:40.4226724+05:30",
+        "TransactionType": "Transfer Received",
+        "Amount": 500,
+        "Description": "Received from 100001"
+      },
+      {
+        "TransactionDate": "2026-12-15T10:05:04.727065+05:30",
+        "TransactionType": "Transfer Sent",
+        "Amount": 500,
+        "Description": "Transferred to 100001"
+      }
+    ]
   }
 ]

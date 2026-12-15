@@ -1,9 +1,11 @@
 
 using System;
+using System.IO;
 using System.Net.Http;
 using System.Threading.Tasks;
 using BankAccountManagementSystem.UI;
 using BankAccountManagementSystem.Services;
+using BankAccountManagementSystem.Models;
 
 namespace BankAccountManagementSystem
 {
@@ -13,8 +15,20 @@ namespace BankAccountManagementSystem
         {
             using HttpClient httpClient = new HttpClient();
 
-            BankService bankService = new BankService();
-            AccountService accountService = new AccountService();
+            string filePath = Path.Combine(
+                Directory.GetCurrentDirectory(),
+                "Data",
+                "accounts.json"
+            );
+
+            IRepository<BankAccount> repository =
+                new GenericRepository<BankAccount>(filePath);
+
+            BankService bankService =
+                new BankService(repository);
+
+            AccountService accountService =
+                new AccountService(repository);
 
             UserApiService userApiService =
                 new UserApiService(httpClient);

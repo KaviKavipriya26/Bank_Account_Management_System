@@ -11,7 +11,6 @@ namespace BankAccountManagementSystem.Services
         where T : class
     {
         private readonly List<T> items;
-
         private readonly string filePath;
 
         private readonly JsonSerializerOptions options =
@@ -41,7 +40,24 @@ namespace BankAccountManagementSystem.Services
                 throw new ArgumentNullException(nameof(item));
 
             items.Add(item);
+            SaveToFile();
+        }
 
+        public void Update(T item)
+        {
+            if (item == null)
+                throw new ArgumentNullException(nameof(item));
+
+            int index = items.IndexOf(item);
+
+            if (index == -1)
+            {
+                throw new InvalidOperationException(
+                    "Account not found in repository."
+                );
+            }
+
+            items[index] = item;
             SaveToFile();
         }
 
@@ -76,8 +92,9 @@ namespace BankAccountManagementSystem.Services
             if (string.IsNullOrWhiteSpace(json))
                 return new List<T>();
 
-            return JsonSerializer.Deserialize<List<T>>(json)
-                   ?? new List<T>();
+            return JsonSerializer.Deserialize<List<T>>(
+                json, options
+            ) ?? new List<T>();
         }
     }
 }

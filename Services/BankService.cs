@@ -15,16 +15,9 @@ namespace BankAccountManagementSystem.Services
 
         private int nextAccountNumber = 100001;
 
-        public BankService()
+        public BankService(IRepository<BankAccount> repository)
         {
-            string filePath = Path.Combine(
-                Directory.GetCurrentDirectory(),
-                "Data",
-                "accounts.json"
-            );
-
-            accountRepository =
-                new GenericRepository<BankAccount>(filePath);
+            accountRepository = repository;
 
             var accounts = accountRepository.GetAll();
 
@@ -35,6 +28,7 @@ namespace BankAccountManagementSystem.Services
                     .Max() + 1;
             }
         }
+        
 
         public BankAccount CreateAccount(
             string holderName,
